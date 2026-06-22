@@ -1,0 +1,132 @@
+Notes on TM BOOT Loader
+=======================
+
+These notes describe recent changes to the Table Module Boot Loader.
+
+Date:  11/29/06
+By:     S. Taylor
+
+Version 1.05  -   3/04/11
+-------------------------
+
+
+1)  115200 Baud
+Was 19200.
+
+2)  Checksum File
+Now includes CHKSUMVAL.A51.
+
+3)  Version Stored in FLASH
+Now include BOOTVER.A51.  Allows Bootloader
+version to be inspected by application.
+
+Version 1.04  -  11/29/06
+-------------------------
+BOOTLoader, 1.04 - 11/29/06 (14:17:06 Nov 29 2006)
+Boot Cksum: AD2Dh
+
+1)  Fix HEXLOAD Range Error
+
+A problem was fixed which prevented the checksum bytes being
+written driectly from the HEXFILE load due to an ADDR RANGE 
+ERROR.   
+
+
+
+Version 1.03  -  9/14/04
+------------------------
+BOOTLoader, 1.03 - 9/14/04 (14:02:14 Sep 14 2004)
+Boot Cksum: ADFDh
+
+1)  Flash Lock 
+
+All flash operations now must be unlocked before use.
+This includes the E-Erase, B-boot checksum, C-app checksum, :-hex load.
+
+Previously it was found that under unusual conditions, the power down
+operation would erroneously execute flash write operations.   Now these
+are disabled unless the user specfically enables them.
+
+The new command 'L' will alternate Lock/Unlock the flash operations.
+
+Note:  This erroneous Flash write was traced to a problem with the VDD monitor
+which should cause a reset if VDD is less than 2.4V but sometimes doesn't.
+
+
+2)  Enable VDDMON in RSTSRC
+
+Now RSTSRC register is written with 0x02 to ensure that the VDDMON
+is enabled for reset.  This fixes a problem when the application writes
+a 0x01 to force a HW reset, but in doing so disabled the VDDMON.  Now
+the boot loader will fix this.
+
+
+3)  Added BOOTROM Checksum
+
+Now a checksum is set and checked for the BOOTROM section
+(0x0000-0x0FFD) of FLASH.   A new command 'B' should be used after
+first loading the bootrom to set the checksum.   The 'V' command
+now checks and shows this value along with the App checksum.
+
+4)  'C' cmd prompts for Y/N before proceeding.
+
+5)   New LED blink codes:
+        -If both checksums are GOOD:  blink 1x per second (50msec on 950msec off)
+        -If either checksum is BAD:  blink 4x per second (50msec on 200msec off)
+       Note: both blink patterns are different than normal app blinking, to allow
+       easy identification.   Normal app blinks 2x per second (250msec on, 250msec off)
+
+
+Version 1.02  -  4/16/04
+------------------------
+Version String:  BOOTLoader, 1.02 - 4/16/04 (12:48:36 Apr 16 2004)
+
+1)  Removed Checksum Bypass Mode
+
+The FFFF Checksum bypass mode was removed, since this added little
+value and could lead to forgetting to set the correct checksum.
+
+2)  Removed extra CR, LF in Hexloads
+
+The HEX load process previously echoed back an extra CR, LF 
+combination which cause HYPERTERMINAL to scroll in some cases.
+
+Now if you type ^J on the keyboard, CR,LF is not echoed.
+
+
+
+Version 1.01  -  2/11/04
+------------------------
+Version String:  BootLoader, 1.01 - 2/11/04 (11:41:33 - Feb 11, 2004)
+
+1)  Added Flash Erase Messages
+
+During Flash Erasure, additional messages are shown to confirm the
+activity:  
+	"Erasing Flash..."
+Then
+    "done."
+
+
+2)  Print Message Tweaks
+
+Added a space after the "No App Found" and "App Found @" messages for better
+readability.
+
+
+
+Version 1.00  -  1/13/04
+------------------------
+
+This is the original version
+
+
+
+3)  Checksum Must Match
+
+Bypassing the checksum is no longer allowed (0xFFFF).  Now checksum must match for
+app to auto run.
+
+
+
+//
